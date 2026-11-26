@@ -13,6 +13,7 @@ An interactive Conway's Game of Life application built with TypeScript and Vite.
 - Light and dark themes
 - Workspace and fullscreen views
 - Keyboard-accessible board controls
+- Optional, consent-based Vercel Web Analytics on `cbautomata.vercel.app`
 
 ## Getting started
 
@@ -29,6 +30,9 @@ npm run dev
 ```
 
 Open the local URL printed by Vite, typically `http://localhost:5173`.
+
+Vercel Web Analytics is loaded only after consent on the production hostname.
+Enable Web Analytics for the Vercel project to receive analytics data.
 
 ## Controls
 

@@ -114,6 +114,32 @@
       </aside>
     </div>
   </main>
+  <footer>
+    <button
+      id="analytics-settings"
+      type="button"
+      aria-controls="analytics-prompt"
+      aria-expanded="false"
+    >
+      Analytics preferences
+    </button>
+  </footer>
+  <section
+    class="analytics-prompt"
+    id="analytics-prompt"
+    aria-labelledby="analytics-title"
+    hidden
+  >
+    <h2 id="analytics-title">Allow visitor analytics?</h2>
+    <p>
+      Cellular Automata uses Vercel Web Analytics to count visitors and page
+      views.
+    </p>
+    <div class="analytics-choices">
+      <button type="button" data-consent="no">No</button>
+      <button type="button" data-consent="yes">Yes</button>
+    </div>
+  </section>
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog">
       <h2 id="guide-title">Quick guide</h2>

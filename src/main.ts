@@ -1,4 +1,5 @@
 import { Life } from "./life.ts";
+import { initAnalyticsConsent } from "./analytics.ts";
 import {
   StartingField,
   patterns,
@@ -361,3 +362,4 @@ window.addEventListener("hashchange", navigate);
 navigate();
 loadField(true);
 el("guide-open").onclick = () => el<HTMLDialogElement>("guide").showModal();
+initAnalyticsConsent();
