@@ -1,5 +1,5 @@
-import { Life } from "./life.ts";
 import { initAnalyticsConsent } from "./analytics.ts";
+import { Life } from "./life.ts";
 import {
   StartingField,
   patterns,
@@ -17,20 +17,20 @@ const board = canvas.parentElement!;
 let fullBoard = false;
 const zoom = el<HTMLSelectElement>("zoom");
 const speed = el<HTMLInputElement>("speed");
-let size = 64,
-  rows = 40,
-  origin = 96,
-  top = 108;
+let size = 64;
+let rows = 40;
+let origin = 96;
+let top = 108;
 let frame = ctx.createImageData(size, rows);
-let playing = false,
-  drawing = true,
-  request = 0,
-  previous = 0,
-  elapsed = 0;
+let playing = false;
+let drawing = true;
+let request = 0;
+let previous = 0;
+let elapsed = 0;
 let cursor: [number, number] = [128, 128];
 let showCursor = false;
-let live: number[] = [],
-  dead: number[] = [];
+let live: number[] = [];
+let dead: number[] = [];
 let cursorColor = "";
 let rainbow = true;
 let eraserSize = 1;
@@ -105,6 +105,7 @@ function render() {
   el("gen").textContent = life.generation.toLocaleString();
   el("pop").textContent = life.population.toLocaleString();
 }
+
 function resize() {
   size = life.width / Number(zoom.value);
   rows = size === life.width ? size : Math.floor(size * 0.625);
@@ -122,6 +123,7 @@ function resize() {
   frame = ctx.createImageData(size, rows);
   render();
 }
+
 function tick(now: number) {
   elapsed += Math.min(now - previous, 150);
   previous = now;
@@ -132,6 +134,7 @@ function tick(now: number) {
   if (steps) render();
   request = requestAnimationFrame(tick);
 }
+
 function playback(on: boolean) {
   cancelAnimationFrame(request);
   playing = on;
@@ -142,6 +145,7 @@ function playback(on: boolean) {
     request = requestAnimationFrame(tick);
   }
 }
+
 function loadField(autoplay: boolean) {
   field.reset(life);
   for (const tile of el("patterns").querySelectorAll("button")) {
@@ -156,24 +160,14 @@ function loadField(autoplay: boolean) {
   render();
   playback(autoplay);
 }
+
 function brush(alive: boolean) {
   drawing = alive;
   el("draw").setAttribute("aria-pressed", String(alive));
   el("erase").setAttribute("aria-pressed", String(!alive));
   el("eraser-controls").hidden = alive;
 }
-el("play").onclick = () => playback(!playing);
-el("step").onclick = () => {
-  playback(false);
-  life.step();
-  render();
-};
-el("reset").onclick = () => loadField(false);
-el<HTMLFormElement>("seed-form").onsubmit = (event) => {
-  event.preventDefault();
-  field.customSeed = el<HTMLInputElement>("seed").valueAsNumber;
-  loadField(true);
-};
+
 for (const name of Object.keys(patterns) as Pattern[]) {
   const tile = document.createElement("button");
   tile.dataset.pattern = name;
@@ -187,26 +181,9 @@ for (const name of Object.keys(patterns) as Pattern[]) {
   };
   el("patterns").append(tile);
 }
-el("shuffle").onclick = () => {
-  field.select("Random field");
-  loadField(true);
-};
-el("clear").onclick = () => {
-  playback(false);
-  life.clear();
-  render();
-};
-el("draw").onclick = () => brush(true);
-el("erase").onclick = () => brush(false);
-el<HTMLInputElement>("eraser-size").oninput = () => {
-  eraserSize = el<HTMLInputElement>("eraser-size").valueAsNumber;
-  el("eraser-size-value").textContent = `${eraserSize} × ${eraserSize}`;
-};
-speed.oninput = () => {
-  el("rate").textContent = speed.value + " gen/s";
-};
-zoom.onchange = resize;
+
 let last: [number, number] | undefined;
+
 function applyBrush(x: number, y: number) {
   if (drawing) {
     life.set(x, y, true);
@@ -238,6 +215,7 @@ function stroke(event: PointerEvent) {
   last = cursor = [x, y];
   render();
 }
+
 canvas.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
   showCursor = false;
@@ -245,12 +223,15 @@ canvas.onpointerdown = (e) => {
   last = undefined;
   stroke(e);
 };
+
 canvas.onpointermove = (e) => {
   if (canvas.hasPointerCapture(e.pointerId)) stroke(e);
 };
+
 canvas.onlostpointercapture = () => {
   last = undefined;
 };
+
 canvas.onkeydown = (e) => {
   const offsets: Record<string, number[]> = {
     ArrowUp: [0, -1],
@@ -274,6 +255,38 @@ canvas.onblur = () => {
   showCursor = false;
   render();
 };
+
+el("play").onclick = () => playback(!playing);
+el("step").onclick = () => {
+  playback(false);
+  life.step();
+  render();
+};
+el("reset").onclick = () => loadField(false);
+el<HTMLFormElement>("seed-form").onsubmit = (event) => {
+  event.preventDefault();
+  field.customSeed = el<HTMLInputElement>("seed").valueAsNumber;
+  loadField(true);
+};
+el("shuffle").onclick = () => {
+  field.select("Random field");
+  loadField(true);
+};
+el("clear").onclick = () => {
+  playback(false);
+  life.clear();
+  render();
+};
+el("draw").onclick = () => brush(true);
+el("erase").onclick = () => brush(false);
+el<HTMLInputElement>("eraser-size").oninput = () => {
+  eraserSize = el<HTMLInputElement>("eraser-size").valueAsNumber;
+  el("eraser-size-value").textContent = `${eraserSize} × ${eraserSize}`;
+};
+speed.oninput = () => {
+  el("rate").textContent = speed.value + " gen/s";
+};
+zoom.onchange = resize;
 
 let preference: string | null = null;
 try {
