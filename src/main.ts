@@ -12,6 +12,8 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) =>
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d", { alpha: false })!;
 const field = new StartingField();
+const board = canvas.parentElement!;
+let fullBoard = false;
 const zoom = el<HTMLSelectElement>("zoom");
 const speed = el<HTMLInputElement>("speed");
 let size = 64,
@@ -103,8 +105,13 @@ function render() {
 }
 function resize() {
   size = life.width / Number(zoom.value);
-  origin = (life.width - size) / 2;
   rows = size === life.width ? size : Math.floor(size * 0.625);
+  if (fullBoard) {
+    const aspect = board.clientWidth / Math.max(1, board.clientHeight);
+    rows = Math.max(1, Math.round(size / Math.max(1, aspect)));
+    size = Math.max(1, Math.round(size * Math.min(1, aspect)));
+  }
+  origin = Math.floor((life.width - size) / 2);
   top = Math.floor((life.height - rows) / 2);
   canvas.width = size;
   canvas.height = rows;
@@ -281,6 +288,58 @@ el("rainbow").onclick = () => {
   applyTheme(preferredTheme());
 };
 applyTheme(preferredTheme());
-resize();
+const options = el("options");
+const toggle = el("options-toggle");
+const stage = board.parentElement!;
+const bar = stage.querySelector<HTMLElement>(".bar")!;
+const playbackControls = stage.querySelector<HTMLElement>(".playback")!;
+const stats = stage.querySelector<HTMLElement>(".stats")!;
+
+function showOptions(open: boolean) {
+  options.inert = fullBoard && !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.title = open ? "Close options" : "Open options";
+  toggle.setAttribute("aria-label", toggle.title);
+}
+
+function navigate() {
+  fullBoard = location.hash === "#full-board";
+  document.body.classList.toggle("full-board", fullBoard);
+  document.title = fullBoard
+    ? "Full board · Cellular automata"
+    : "Cellular automata";
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    ".view-links a",
+  )) {
+    if (link.hash === (fullBoard ? "#full-board" : "#workspace"))
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (fullBoard) options.prepend(bar, playbackControls, stats);
+  else {
+    stage.prepend(bar);
+    stage.append(playbackControls, stats);
+  }
+  toggle.hidden = !fullBoard;
+  showOptions(fullBoard);
+  resize();
+}
+toggle.onclick = () => showOptions(options.inert);
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    fullBoard &&
+    !options.inert &&
+    !document.querySelector("dialog[open]")
+  ) {
+    showOptions(false);
+    toggle.focus();
+  }
+});
+new ResizeObserver(() => {
+  if (fullBoard) resize();
+}).observe(board);
+window.addEventListener("hashchange", navigate);
+navigate();
 loadField(true);
 el("guide-open").onclick = () => el<HTMLDialogElement>("guide").showModal();

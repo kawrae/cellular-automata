@@ -16,9 +16,14 @@
         <a class="brand" href="./"
           ><i class="logo" aria-hidden="true"></i>Cellular automata</a
         >
-        <a class="workspace-link" href="#workspace"
-          ><span aria-hidden="true">◫</span> Workspace</a
-        >
+        <div class="view-links">
+          <a class="workspace-link" href="#workspace" aria-current="page"
+            ><span aria-hidden="true">◫</span> Workspace</a
+          >
+          <a class="workspace-link" href="#full-board"
+            ><span aria-hidden="true">⛶</span> Full board</a
+          >
+        </div>
         <button class="guide-button" id="guide-open" aria-haspopup="dialog">
           <svg
             class="icon-book"
@@ -69,7 +74,10 @@
         </button>
       </nav>
     </header>
-    <main id="workspace">
+    <main>
+      <button id="options-toggle" aria-controls="options" aria-expanded="false" hidden>
+        <span aria-hidden="true">‹</span><span class="toggle-label">Options</span>
+      </button>
       <div class="layout">
         <section class="stage" aria-label="Simulation board">
           <div class="bar">
@@ -121,7 +129,7 @@
             </div>
           </dl>
         </section>
-        <aside>
+        <aside id="options" aria-label="Simulation options">
           <section>
             <h2 class="panel-heading">Pattern library</h2>
             <div id="patterns" role="group" aria-label="Starting pattern"></div>

@@ -94,7 +94,6 @@ nav {
   border-radius: 7px;
 }
 .workspace-link {
-  margin-left: 24px;
   text-decoration: none;
   color: var(--text);
   background: var(--page);
@@ -478,9 +477,7 @@ dialog p {
     min-height: 58px;
     gap: 5px;
   }
-  .workspace-link {
-    display: none;
-  }
+
   .brand {
     font-size: 1rem;
     gap: 8px;
@@ -510,4 +507,114 @@ dialog p {
   dd {
     font-size: 1rem;
   }
+}
+
+.view-links {
+  display: flex;
+  gap: 4px;
+  margin-left: 20px;
+}
+.workspace-link:not([aria-current]) {
+  color: var(--muted);
+  background: transparent;
+}
+.workspace-link:hover {
+  background: var(--wash);
+}
+.full-board {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.full-board main {
+  --drawer-width: min(370px, calc(100% - 48px));
+  --drawer-motion: 200ms ease;
+  overflow: clip;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.full-board .layout,
+.full-board .stage,
+.full-board .board {
+  height: 100%;
+}
+.full-board .layout {
+  display: flex;
+  margin: 0;
+}
+.full-board .stage {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+.full-board .board canvas {
+  height: 100%;
+}
+#options-toggle {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 0;
+  padding: 7px 10px;
+  border-radius: 7px 0 0 7px;
+  transition: right var(--drawer-motion);
+}
+#options-toggle[aria-expanded="true"] { right: var(--drawer-width); }
+#options-toggle span:first-child { display: inline-block; font-size: 1.2rem; line-height: 1; }
+#options-toggle[aria-expanded="true"] span:first-child { transform: rotate(180deg); }
+.full-board #options {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 auto;
+  width: var(--drawer-width);
+  transition: transform var(--drawer-motion);
+  height: 100%;
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+.full-board #options[inert] {
+  transform: translateX(100%);
+}
+.full-board #options section {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.full-board #options .bar,
+.full-board #options .playback {
+  flex-wrap: wrap;
+  padding: 12px;
+}
+.full-board #options .stats {
+  padding: 12px;
+}
+.full-board #options dd {
+  font-size: 1rem;
+}
+@media (max-width: 640px) {
+  #options-toggle {
+    width: 44px;
+    min-height: 44px;
+  }
+  #options-toggle .toggle-label { display: none; }
+  nav {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .view-links {
+    width: 100%;
+    order: 1;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .full-board main { --drawer-motion: 0s; }
 }
