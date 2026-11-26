@@ -1,0 +1,259 @@
+import { Life } from "./life.ts";
+import {
+  StartingField,
+  patterns,
+  descriptions,
+  type Pattern,
+} from "./patterns.ts";
+
+const life = new Life();
+const el = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+const canvas = document.querySelector("canvas")!;
+const ctx = canvas.getContext("2d", { alpha: false })!;
+const field = new StartingField();
+const zoom = el<HTMLSelectElement>("zoom");
+const speed = el<HTMLInputElement>("speed");
+let size = 64,
+  rows = 40,
+  origin = 96,
+  top = 108;
+let frame = ctx.createImageData(size, rows);
+let playing = false,
+  drawing = true,
+  request = 0,
+  previous = 0,
+  elapsed = 0;
+let cursor: [number, number] = [128, 128];
+let showCursor = false;
+let live: number[] = [],
+  dead: number[] = [];
+let cursorColor = "";
+
+function applyTheme(theme: "light" | "dark") {
+  document.documentElement.dataset.theme = theme;
+  const styles = getComputedStyle(document.documentElement);
+  const rgb = (name: string) => {
+    const hex = styles.getPropertyValue(name).trim().slice(1);
+    return [0, 2, 4].map((offset) =>
+      parseInt(hex.slice(offset, offset + 2), 16),
+    );
+  };
+  live = rgb("--cell");
+  dead = rgb("--field");
+  cursorColor = styles.getPropertyValue("--cursor").trim();
+  for (const choice of ["light", "dark"] as const) {
+    el(choice).setAttribute("aria-pressed", String(choice === theme));
+  }
+  for (const icon of document.querySelectorAll<HTMLCanvasElement>(
+    "#patterns canvas",
+  )) {
+    const name = icon.parentElement!.dataset.pattern as Pattern;
+    const context = icon.getContext("2d")!;
+    context.clearRect(0, 0, 16, 16);
+    context.fillStyle = styles.getPropertyValue("--accent").trim();
+    const shape = patterns[name];
+    const scale = Math.max(
+      1,
+      Math.floor(14 / Math.max(shape[0].length, shape.length)),
+    );
+    const left = Math.floor((16 - shape[0].length * scale) / 2);
+    const top = Math.floor((16 - shape.length * scale) / 2);
+    shape.forEach((row, y) =>
+      Array.from(row).forEach((cell, x) => {
+        if (cell === "x")
+          context.fillRect(left + scale * x, top + scale * y, scale, scale);
+      }),
+    );
+  }
+  render();
+}
+
+function render() {
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const color = life.cell(x + origin, y + top) ? live : dead;
+      frame.data[i] = color[0];
+      frame.data[i + 1] = color[1];
+      frame.data[i + 2] = color[2];
+      frame.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+  if (showCursor) {
+    ctx.fillStyle = cursorColor;
+    ctx.fillRect(cursor[0] - origin, cursor[1] - top, 1, 1);
+  }
+  el("gen").textContent = life.generation.toLocaleString();
+  el("pop").textContent = life.population.toLocaleString();
+}
+function resize() {
+  size = life.width / Number(zoom.value);
+  origin = (life.width - size) / 2;
+  rows = size === life.width ? size : Math.floor(size * 0.625);
+  top = Math.floor((life.height - rows) / 2);
+  canvas.width = size;
+  canvas.height = rows;
+  canvas.parentElement!.style.setProperty("--rows", String(rows));
+  canvas.parentElement!.style.setProperty("--cells", String(size));
+  frame = ctx.createImageData(size, rows);
+  render();
+}
+function tick(now: number) {
+  elapsed += Math.min(now - previous, 150);
+  previous = now;
+  const interval = 1000 / Number(speed.value);
+  const steps = Math.min(5, Math.floor(elapsed / interval));
+  elapsed %= interval;
+  for (let i = 0; i < steps; i++) life.step();
+  if (steps) render();
+  request = requestAnimationFrame(tick);
+}
+function playback(on: boolean) {
+  cancelAnimationFrame(request);
+  playing = on;
+  el("play").textContent = on ? "Ⅱ Pause" : "▶ Play";
+  el("status").textContent = on ? "Running" : "Paused";
+  el("dot").classList.toggle("on", on);
+  if (on) {
+    previous = performance.now();
+    elapsed = 0;
+    request = requestAnimationFrame(tick);
+  }
+}
+function loadField(autoplay: boolean) {
+  field.reset(life);
+  for (const tile of el("patterns").querySelectorAll("button")) {
+    tile.setAttribute(
+      "aria-pressed",
+      String(tile.dataset.pattern === field.pattern),
+    );
+  }
+  el("description").textContent = descriptions[field.pattern];
+  render();
+  playback(autoplay);
+}
+function brush(alive: boolean) {
+  drawing = alive;
+  el("draw").setAttribute("aria-pressed", String(alive));
+  el("erase").setAttribute("aria-pressed", String(!alive));
+}
+el("play").onclick = () => playback(!playing);
+el("step").onclick = () => {
+  playback(false);
+  life.step();
+  render();
+};
+el("reset").onclick = () => loadField(false);
+for (const name of Object.keys(patterns) as Pattern[]) {
+  const tile = document.createElement("button");
+  tile.dataset.pattern = name;
+  const icon = document.createElement("canvas");
+  icon.width = icon.height = 16;
+  icon.setAttribute("aria-hidden", "true");
+  tile.append(icon, name);
+  tile.onclick = () => {
+    field.select(name);
+    loadField(true);
+  };
+  el("patterns").append(tile);
+}
+el("shuffle").onclick = () => {
+  field.select("Random field");
+  loadField(true);
+};
+el("clear").onclick = () => {
+  playback(false);
+  life.clear();
+  render();
+};
+el("draw").onclick = () => brush(true);
+el("erase").onclick = () => brush(false);
+speed.oninput = () => {
+  el("rate").textContent = speed.value + " gen/s";
+};
+zoom.onchange = resize;
+let last: [number, number] | undefined;
+function stroke(event: PointerEvent) {
+  const rect = canvas.getBoundingClientRect();
+  const clamp = (v: number, length: number) =>
+    Math.max(0, Math.min(length - 1, Math.floor(v * length)));
+  const x = origin + clamp((event.clientX - rect.left) / rect.width, size);
+  const y = top + clamp((event.clientY - rect.top) / rect.height, rows);
+  const [a, b] = last ?? [x, y];
+  const length = Math.max(1, Math.abs(x - a), Math.abs(y - b));
+  for (let i = 0; i <= length; i++) {
+    life.set(
+      a + Math.round(((x - a) * i) / length),
+      b + Math.round(((y - b) * i) / length),
+      drawing,
+    );
+  }
+  last = cursor = [x, y];
+  render();
+}
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  showCursor = false;
+  canvas.setPointerCapture(e.pointerId);
+  last = undefined;
+  stroke(e);
+};
+canvas.onpointermove = (e) => {
+  if (canvas.hasPointerCapture(e.pointerId)) stroke(e);
+};
+canvas.onlostpointercapture = () => {
+  last = undefined;
+};
+canvas.onkeydown = (e) => {
+  const offsets: Record<string, number[]> = {
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+  };
+  if (!(e.key in offsets || e.key === "Enter")) return;
+  e.preventDefault();
+  showCursor = true;
+  const [dx, dy] = offsets[e.key] ?? [0, 0];
+  const bound = (n: number) => Math.max(origin, Math.min(origin + size - 1, n));
+  cursor = [
+    bound(cursor[0] + dx),
+    Math.max(top, Math.min(top + rows - 1, cursor[1] + dy)),
+  ];
+  if (e.key === "Enter") life.set(...cursor, drawing);
+  render();
+};
+canvas.onblur = () => {
+  showCursor = false;
+  render();
+};
+const scheme = matchMedia("(prefers-color-scheme: dark)");
+let preference: string | null = null;
+try {
+  preference = localStorage.getItem("studio-theme");
+} catch {
+  /* Storage may be disabled. */
+}
+const preferredTheme = () =>
+  preference === "light" || preference === "dark"
+    ? preference
+    : scheme.matches
+      ? "dark"
+      : "light";
+for (const choice of ["light", "dark"] as const) {
+  el(choice).onclick = () => {
+    preference = choice;
+    try {
+      localStorage.setItem("studio-theme", choice);
+    } catch {
+      /* The theme still applies for this visit. */
+    }
+    applyTheme(choice);
+  };
+}
+scheme.addEventListener("change", () => applyTheme(preferredTheme()));
+applyTheme(preferredTheme());
+resize();
+loadField(true);

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore Conway’s Game of Life in an interactive cellular automata studio."
+    />
+    <title>Cellular automata</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><i class="logo" aria-hidden="true"></i>Cellular automata</a
+      >
+      <div class="theme" role="group" aria-label="Color theme">
+        <button id="light"><span aria-hidden="true">☀</span> Light</button>
+        <button id="dark"><span aria-hidden="true">☾</span> Dark</button>
+      </div>
+    </header>
+    <main>
+      <div class="layout">
+        <section class="stage" aria-label="Simulation board">
+          <div class="bar">
+            <h1>Simulation</h1>
+            <span class="status"
+              ><i id="dot"></i
+              ><span id="status" role="status">Paused</span></span
+            >
+            <label
+              >Zoom
+              <select id="zoom">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4" selected>4×</option>
+                <option value="8">8×</option>
+              </select></label
+            >
+          </div>
+          <div class="board">
+            <canvas
+              tabindex="0"
+              width="64"
+              height="64"
+              aria-label="Life board. Use arrow keys to move and Enter to apply the brush."
+            ></canvas>
+          </div>
+          <div class="playback">
+            <button id="play" class="primary">▶ Play</button>
+            <button id="step">Step</button>
+            <label for="speed">Speed</label>
+            <input type="range" id="speed" min="1" max="60" value="10" />
+            <output id="rate" for="speed">10 gen/s</output>
+          </div>
+          <dl class="stats">
+            <div>
+              <dt>Generation</dt>
+              <dd id="gen">0</dd>
+            </div>
+            <div>
+              <dt>Living cells</dt>
+              <dd id="pop">0</dd>
+            </div>
+            <div>
+              <dt>Board size</dt>
+              <dd>256 × 256</dd>
+            </div>
+          </dl>
+        </section>
+        <aside>
+          <section>
+            <h2>Pattern library</h2>
+            <div id="patterns" role="group" aria-label="Starting pattern"></div>
+            <p id="description"></p>
+            <button id="shuffle" class="wide">⤨ &nbsp; New random field</button>
+            <button id="reset" class="wide">↺ &nbsp; Reset pattern</button>
+          </section>
+          <section>
+            <h2>Brush tools</h2>
+            <div class="brush">
+              <button id="draw" aria-pressed="true">Draw</button>
+              <button id="erase" aria-pressed="false">Erase</button>
+              <button id="clear">Clear board</button>
+            </div>
+            <p>Drag on the grid to edit cells.</p>
+          </section>
+          <details open>
+            <summary>Try a glider</summary>
+            <p>
+              Select Glider, reset the pattern, then press Step four times. Watch the shape shift
+              one cell diagonally.
+            </p>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+
