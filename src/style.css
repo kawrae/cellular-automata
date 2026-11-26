@@ -456,6 +456,31 @@ aside p {
   flex-wrap: wrap;
 }
 
+#eraser-controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+#eraser-controls label {
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+#eraser-size {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#eraser-size-value {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .segmented {
   display: flex;
   gap: 2px;

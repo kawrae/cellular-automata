@@ -32,6 +32,7 @@ let live: number[] = [],
   dead: number[] = [];
 let cursorColor = "";
 let rainbow = true;
+let eraserSize = 1;
 const spectrum = Array.from({ length: 256 }, (_, index) => {
   const angle = (index / 256) * 2 * Math.PI;
   return [0, 2, 4].map((offset) =>
@@ -160,6 +161,7 @@ function brush(alive: boolean) {
   drawing = alive;
   el("draw").setAttribute("aria-pressed", String(alive));
   el("erase").setAttribute("aria-pressed", String(!alive));
+  el("eraser-controls").hidden = alive;
 }
 el("play").onclick = () => playback(!playing);
 el("step").onclick = () => {
@@ -197,11 +199,29 @@ el("clear").onclick = () => {
 };
 el("draw").onclick = () => brush(true);
 el("erase").onclick = () => brush(false);
+el<HTMLInputElement>("eraser-size").oninput = () => {
+  eraserSize = el<HTMLInputElement>("eraser-size").valueAsNumber;
+  el("eraser-size-value").textContent = `${eraserSize} × ${eraserSize}`;
+};
 speed.oninput = () => {
   el("rate").textContent = speed.value + " gen/s";
 };
 zoom.onchange = resize;
 let last: [number, number] | undefined;
+function applyBrush(x: number, y: number) {
+  if (drawing) {
+    life.set(x, y, true);
+    return;
+  }
+
+  const radius = Math.floor(eraserSize / 2);
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      life.set(x + dx, y + dy, false);
+    }
+  }
+}
+
 function stroke(event: PointerEvent) {
   const rect = canvas.getBoundingClientRect();
   const clamp = (v: number, length: number) =>
@@ -211,10 +231,9 @@ function stroke(event: PointerEvent) {
   const [a, b] = last ?? [x, y];
   const length = Math.max(1, Math.abs(x - a), Math.abs(y - b));
   for (let i = 0; i <= length; i++) {
-    life.set(
+    applyBrush(
       a + Math.round(((x - a) * i) / length),
       b + Math.round(((y - b) * i) / length),
-      drawing,
     );
   }
   last = cursor = [x, y];
@@ -249,7 +268,7 @@ canvas.onkeydown = (e) => {
     bound(cursor[0] + dx),
     Math.max(top, Math.min(top + rows - 1, cursor[1] + dy)),
   ];
-  if (e.key === "Enter") life.set(...cursor, drawing);
+  if (e.key === "Enter") applyBrush(...cursor);
   render();
 };
 canvas.onblur = () => {
