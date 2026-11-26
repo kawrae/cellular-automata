@@ -135,8 +135,6 @@ function playback(on: boolean) {
   cancelAnimationFrame(request);
   playing = on;
   el("play").textContent = on ? "⏸ Pause" : "▶ Play";
-  el("status").textContent = on ? "Running" : "Paused";
-  el("dot").classList.toggle("on", on);
   if (on) {
     previous = performance.now();
     elapsed = 0;

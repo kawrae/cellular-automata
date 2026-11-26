@@ -270,25 +270,6 @@ select {
   padding: 5px;
 }
 
-.status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 0.78rem var(--mono);
-  color: var(--muted);
-}
-
-.status i {
-  background: var(--muted);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.status i.on {
-  background: var(--accent);
-}
-
 .board {
   position: relative;
   background: var(--field);
@@ -514,20 +495,8 @@ aside p {
   min-height: 62px;
 }
 
-.bar label,
-.bar .status {
+.bar label {
   color: var(--text);
-}
-
-.bar .status {
-  background: var(--wash);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 3px 8px;
-}
-
-.bar .status i.on {
-  background: var(--accent);
 }
 
 .stats {
