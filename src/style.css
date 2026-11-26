@@ -8,18 +8,18 @@
 
 :root {
   color-scheme: light;
-  --page: #f3f5fa;
+  --page: #ffffff;
   --panel: #ffffff;
-  --text: #17233c;
-  --muted: #52617b;
-  --line: #c9d2e3;
-  --accent: #3448be;
+  --text: #000000;
+  --muted: #5c5c5c;
+  --line: #d9d9d9;
+  --accent: #000000;
   --ink: #ffffff;
-  --wash: #e6eaff;
-  --grid: #c9d7ed;
-  --cell: #3654af;
-  --field: #edf3ff;
-  --cursor: #bd501b;
+  --wash: #e8e8e8;
+  --grid: #dbdbdb;
+  --cell: #000000;
+  --field: #ffffff;
+  --cursor: #000000;
   --mono: "IBM Plex Mono", Consolas, monospace;
   font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
   color: var(--text);
@@ -52,8 +52,8 @@
 }
 
 :root.rainbow {
-  --field: #f5f5f5;
-  --grid: #dedede;
+  --field: #ffffff;
+  --grid: #dbdbdb;
 }
 
 :root.rainbow[data-theme="dark"] {
@@ -483,31 +483,26 @@ aside p {
 }
 
 .bar {
-  background-color: #152347;
-  background-image:
-    radial-gradient(circle, #b8c9ff20 1px, transparent 1px),
-    linear-gradient(110deg, #263c82, #152347 65%, #0e1930);
-  background-size:
-    18px 18px,
-    cover;
-  color: #fff;
+  background: var(--panel);
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
   min-height: 62px;
 }
 
 .bar label,
 .bar .status {
-  color: #dce5ff;
+  color: var(--text);
 }
 
 .bar .status {
-  background: #ffffff10;
-  border: 1px solid #ffffff28;
+  background: var(--wash);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 3px 8px;
 }
 
 .bar .status i.on {
-  background: #a6bbff;
+  background: var(--accent);
 }
 
 .stats {

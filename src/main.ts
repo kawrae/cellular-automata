@@ -304,11 +304,11 @@ function showOptions(open: boolean) {
 }
 
 function navigate() {
-  fullBoard = location.hash === "#full-board";
+  fullBoard = location.hash !== "#workspace";
   document.body.classList.toggle("full-board", fullBoard);
   document.title = fullBoard
-    ? "Full board · Cellular automata"
-    : "Cellular automata";
+    ? "Cellular automata"
+    : "Workspace · Cellular automata";
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     ".view-links a",
   )) {
