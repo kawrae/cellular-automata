@@ -42,6 +42,34 @@
 * {
   box-sizing: border-box;
 }
+:root.rainbow {
+  --field: #f5f5f5;
+  --grid: #dedede;
+}
+:root.rainbow[data-theme="dark"] {
+  --field: #000000;
+  --grid: #242424;
+}
+#rainbow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 8px;
+}
+#rainbow span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #fc5252,
+    #ffd844,
+    #65da77,
+    #4cd5ee,
+    #7c69ff,
+    #fc5252
+  );
+}
 body {
   margin: 0;
 }
@@ -197,7 +225,7 @@ h2 {
   letter-spacing: -0.035em;
 }
 .bar label {
-  margin-left: auto;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 0.87rem;
 }
@@ -439,6 +467,9 @@ dialog p {
   }
 }
 @media (max-width: 520px) {
+  .bar {
+    flex-wrap: wrap;
+  }
   nav,
   main {
     width: 94%;

@@ -29,6 +29,13 @@ let showCursor = false;
 let live: number[] = [],
   dead: number[] = [];
 let cursorColor = "";
+let rainbow = false;
+const spectrum = Array.from({ length: 256 }, (_, index) => {
+  const angle = (index / 256) * 2 * Math.PI;
+  return [0, 2, 4].map((offset) =>
+    Math.round(133 + 112 * Math.cos(angle - (offset * Math.PI) / 3)),
+  );
+});
 
 function applyTheme(theme: "light" | "dark") {
   document.documentElement.dataset.theme = theme;
@@ -74,7 +81,12 @@ function render() {
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < size; x++) {
       const i = (y * size + x) * 4;
-      const color = life.cell(x + origin, y + top) ? live : dead;
+      let color = dead;
+      if (life.cell(x + origin, y + top)) {
+        color = rainbow
+          ? spectrum[((x + origin) * 5 + (y + top) * 3 + life.generation) & 255]
+          : live;
+      }
       frame.data[i] = color[0];
       frame.data[i + 1] = color[1];
       frame.data[i + 2] = color[2];
@@ -114,7 +126,7 @@ function tick(now: number) {
 function playback(on: boolean) {
   cancelAnimationFrame(request);
   playing = on;
-  el("play").textContent = on ? "Ⅱ Pause" : "▶ Play";
+  el("play").textContent = on ? "⏸ Pause" : "▶ Play";
   el("status").textContent = on ? "Running" : "Paused";
   el("dot").classList.toggle("on", on);
   if (on) {
@@ -262,6 +274,12 @@ el("theme").onclick = () => {
   applyTheme(choice);
 };
 scheme.addEventListener("change", () => applyTheme(preferredTheme()));
+el("rainbow").onclick = () => {
+  rainbow = !rainbow;
+  el("rainbow").setAttribute("aria-pressed", String(rainbow));
+  document.documentElement.classList.toggle("rainbow", rainbow);
+  applyTheme(preferredTheme());
+};
 applyTheme(preferredTheme());
 resize();
 loadField(true);

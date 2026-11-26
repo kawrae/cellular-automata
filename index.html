@@ -78,6 +78,9 @@
               ><i id="dot"></i
               ><span id="status" role="status">Paused</span></span
             >
+            <button id="rainbow" aria-pressed="false">
+              <span aria-hidden="true"></span>RGB Mode
+            </button>
             <label
               >Zoom
               <select id="zoom">
@@ -126,7 +129,14 @@
             <form id="seed-form" hidden>
               <label for="seed">Seed</label>
               <div class="seed-controls">
-                <input id="seed" type="number" min="0" max="4294967295" step="1" required />
+                <input
+                  id="seed"
+                  type="number"
+                  min="0"
+                  max="4294967295"
+                  step="1"
+                  required
+                />
                 <button type="submit">Apply seed</button>
               </div>
             </form>
@@ -149,8 +159,8 @@
     </main>
     <dialog id="guide" aria-labelledby="guide-title">
       <form method="dialog">
-        <h2 id="guide-title">Simulation guide</h2>
-        <button aria-label="Close guide" autofocus>Close</button>
+        <h2 id="guide-title">Quick guide</h2>
+        <button aria-label="Close guide" autofocus>✕</button>
       </form>
       <h3>Try a glider</h3>
       <p>
