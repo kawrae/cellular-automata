@@ -31,7 +31,7 @@ let showCursor = false;
 let live: number[] = [],
   dead: number[] = [];
 let cursorColor = "";
-let rainbow = false;
+let rainbow = true;
 const spectrum = Array.from({ length: 256 }, (_, index) => {
   const angle = (index / 256) * 2 * Math.PI;
   return [0, 2, 4].map((offset) =>
@@ -256,7 +256,7 @@ canvas.onblur = () => {
   showCursor = false;
   render();
 };
-const scheme = matchMedia("(prefers-color-scheme: dark)");
+
 let preference: string | null = null;
 try {
   preference = localStorage.getItem("studio-theme");
@@ -266,9 +266,7 @@ try {
 const preferredTheme = () =>
   preference === "light" || preference === "dark"
     ? preference
-    : scheme.matches
-      ? "dark"
-      : "light";
+    : "dark";
 el("theme").onclick = () => {
   const choice =
     document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -280,13 +278,16 @@ el("theme").onclick = () => {
   }
   applyTheme(choice);
 };
-scheme.addEventListener("change", () => applyTheme(preferredTheme()));
+
 el("rainbow").onclick = () => {
   rainbow = !rainbow;
   el("rainbow").setAttribute("aria-pressed", String(rainbow));
   document.documentElement.classList.toggle("rainbow", rainbow);
   applyTheme(preferredTheme());
 };
+el("rainbow").setAttribute("aria-pressed", String(rainbow));
+document.documentElement.classList.toggle("rainbow", rainbow);
+
 applyTheme(preferredTheme());
 const options = el("options");
 const toggle = el("options-toggle");
