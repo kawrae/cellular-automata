@@ -141,12 +141,12 @@ nav {
   width: 7px;
   height: 7px;
   margin: 0 12px 16px 8px;
-  background: var(--accent);
+  background: #f54d4d;
   box-shadow:
-    8px 8px var(--accent),
-    -8px 16px var(--accent),
-    0 16px var(--accent),
-    8px 16px var(--accent);
+    8px 8px #d4a219,
+    -8px 16px #36f168,
+    0 16px #3668f1,
+    8px 16px #d419a2;
 }
 
 button,
