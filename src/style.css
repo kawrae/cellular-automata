@@ -26,14 +26,14 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #101323;
-  --panel: #1a1f33;
-  --text: #f1f2ff;
-  --muted: #adb8d3;
-  --line: #38415e;
+  --page: #09090a;
+  --panel: #121213;
+  --text: #f1f1f3;
+  --muted: #b0b0b8;
+  --line: #323235;
   --accent: #b7b8ff;
   --ink: #171937;
-  --wash: #303457;
+  --wash: #202230;
   --grid: #303852;
   --cell: #bbc4ff;
   --field: #171d32;
