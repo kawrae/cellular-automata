@@ -42,9 +42,10 @@ function applyTheme(theme: "light" | "dark") {
   live = rgb("--cell");
   dead = rgb("--field");
   cursorColor = styles.getPropertyValue("--cursor").trim();
-  for (const choice of ["light", "dark"] as const) {
-    el(choice).setAttribute("aria-pressed", String(choice === theme));
-  }
+  const action =
+    theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  el("theme").setAttribute("aria-label", action);
+  el("theme").title = action;
   for (const icon of document.querySelectorAll<HTMLCanvasElement>(
     "#patterns canvas",
   )) {
@@ -242,18 +243,19 @@ const preferredTheme = () =>
     : scheme.matches
       ? "dark"
       : "light";
-for (const choice of ["light", "dark"] as const) {
-  el(choice).onclick = () => {
-    preference = choice;
-    try {
-      localStorage.setItem("studio-theme", choice);
-    } catch {
-      /* The theme still applies for this visit. */
-    }
-    applyTheme(choice);
-  };
-}
+el("theme").onclick = () => {
+  const choice =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  preference = choice;
+  try {
+    localStorage.setItem("studio-theme", choice);
+  } catch {
+    /* The theme still applies for this visit. */
+  }
+  applyTheme(choice);
+};
 scheme.addEventListener("change", () => applyTheme(preferredTheme()));
 applyTheme(preferredTheme());
 resize();
 loadField(true);
+el("guide-open").onclick = () => el<HTMLDialogElement>("guide").showModal();
