@@ -132,6 +132,8 @@ function loadField(autoplay: boolean) {
     );
   }
   el("description").textContent = descriptions[field.pattern];
+  el("seed-form").hidden = field.pattern !== "Seeded field";
+  el<HTMLInputElement>("seed").value = String(field.customSeed);
   render();
   playback(autoplay);
 }
@@ -147,6 +149,11 @@ el("step").onclick = () => {
   render();
 };
 el("reset").onclick = () => loadField(false);
+el<HTMLFormElement>("seed-form").onsubmit = (event) => {
+  event.preventDefault();
+  field.customSeed = el<HTMLInputElement>("seed").valueAsNumber;
+  loadField(true);
+};
 for (const name of Object.keys(patterns) as Pattern[]) {
   const tile = document.createElement("button");
   tile.dataset.pattern = name;

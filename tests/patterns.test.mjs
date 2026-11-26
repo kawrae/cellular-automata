@@ -9,6 +9,24 @@ function snapshot(board) {
   );
 }
 
+test("seeded fields replay the chosen seed across pattern changes", () => {
+  const field = new StartingField(() => 17);
+  const board = new Life(32, 32);
+  field.select("Seeded field");
+  field.customSeed = 0;
+  field.reset(board);
+  const initial = snapshot(board);
+  field.customSeed = 4294967295;
+  field.reset(board);
+  assert.notDeepEqual(snapshot(board), initial);
+  field.customSeed = 0;
+  field.select("Random field");
+  field.reset(board);
+  field.select("Seeded field");
+  field.reset(board);
+  assert.deepEqual(snapshot(board), initial);
+});
+
 test("reset restores every starting cell after edits and playback", () => {
   const field = new StartingField(() => 42);
   const board = new Life(32, 32);

@@ -32,11 +32,12 @@ export const descriptions: Record<Pattern, string> = {
   Blinker: "Three live cells rotate between two orientations.",
   Block: "Four cells form a still life. Try drawing a fifth.",
   "Seeded field":
-    "The same starting field each time, for repeatable experiments.",
+    "Enter a seed to generate a board. Reuse it to replay the same field.",
 };
 
 export class StartingField {
   pattern: Pattern = "Random field";
+  customSeed = 2026;
   private seed: number;
   private readonly nextSeed: () => number;
 
@@ -53,7 +54,7 @@ export class StartingField {
   reset(board: Life) {
     board.clear();
     if (this.pattern === "Random field" || this.pattern === "Seeded field") {
-      let seed = this.pattern === "Random field" ? this.seed : 2026;
+      let seed = this.pattern === "Random field" ? this.seed : this.customSeed;
       for (let y = 0; y < board.height; y++) {
         for (let x = 0; x < board.width; x++) {
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

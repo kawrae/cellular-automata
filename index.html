@@ -123,6 +123,13 @@
             <h2 class="panel-heading">Pattern library</h2>
             <div id="patterns" role="group" aria-label="Starting pattern"></div>
             <p id="description"></p>
+            <form id="seed-form" hidden>
+              <label for="seed">Seed</label>
+              <div class="seed-controls">
+                <input id="seed" type="number" min="0" max="4294967295" step="1" required />
+                <button type="submit">Apply seed</button>
+              </div>
+            </form>
             <button id="shuffle" class="wide">⤨ &nbsp; New random field</button>
             <button id="reset" class="wide">↺ &nbsp; Reset pattern</button>
           </section>
